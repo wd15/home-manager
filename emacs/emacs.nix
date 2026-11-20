@@ -26,7 +26,10 @@ in
       rainbow-identifiers
       haskell-mode
       git-commit
-      gptel
+      melpaPackages.gptel
+      melpaPackages.gptel-agent
+      orderless
+      yaml
 
       # ---- Quarto mode ----
       quarto-mode
@@ -92,6 +95,7 @@ in
       ${builtins.readFile ./core.el}
       ${builtins.readFile ./org-mode.el}
       ${builtins.readFile ./bib-pdf.el}
+      ${builtins.readFile ./ai.el}
 
       ;; ---- Dynamic Nix Configuration ----
       ;; This stays in Nix so it can evaluate the emacsFontSize variable

@@ -5,4 +5,5 @@ in
 {
   "opencommit-api-key.age".publicKeys = [ agenixKey ];
   "aic2-api-key.age".publicKeys = [ agenixKey ];
+  "gemini-personal-api-key.age".publicKeys = [ agenixKey ];
 }

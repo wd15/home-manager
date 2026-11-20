@@ -31,6 +31,7 @@
   age.identityPaths = [ "${config.home.homeDirectory}/.ssh/agenix" ];
   age.secrets.opencommit-api-key.file = ../secrets/opencommit-api-key.age;
   age.secrets.aic2-api-key.file = ../secrets/aic2-api-key.age;
+  age.secrets.gemini-personal-api-key.file = ../secrets/gemini-personal-api-key.age;
 
   home.activation.opencommitConfig = lib.hm.dag.entryAfter ["agenixInstall"] ''
     cat > ${config.home.homeDirectory}/.opencommit <<EOF
@@ -55,6 +56,7 @@ model[]=gemini-2.5-flash
 EOF
     chmod 600 ${config.home.homeDirectory}/.config/aicommit2/config.ini
   '';
+
 
   fonts.fontconfig.enable = true;
 

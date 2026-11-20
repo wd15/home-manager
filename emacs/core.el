@@ -108,21 +108,6 @@
   (treemacs-follow-mode t)
   (treemacs-project-follow-mode t))
 
-;; ---- Gemini / AI ----
-(use-package gptel
-  :ensure t
-  :config
-  (setq gptel-default-mode 'org-mode
-        gptel-model "gemini-2.5-pro"
-        gptel-backend
-        (gptel-make-gemini "Gemini"
-          :key (gptel-api-key-from-auth-source "gemini.google.com")
-          :stream t
-          :models '("gemini-2.5-pro" "gemini-3-flash" "gemini-2.0-flash" "gemini-2.5-flash"))))
-
-(global-set-key (kbd "C-c g c") #'gptel)
-(global-set-key (kbd "C-c g s") #'gptel-send)
-(global-set-key (kbd "C-c g m") #'gptel-menu)
 
 ;; ---- Web Browser & Environment Integration ----
 (setq browse-url-browser-function 'browse-url-generic

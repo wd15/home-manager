@@ -8,6 +8,8 @@
          (org-agenda-finalize . org-modern-agenda))
   :config
   (setq org-modern-agenda-time nil)
+  (setq org-modern-fold-stars
+        '(("▶" . "▼") ("▷" . "▽") ("▸" . "▾") ("▹" . "▿") ("▸" . "▾")))
   (setq org-modern-list '((43 . "➤") (45 . "•") (42 . "◦")))
   (setq org-modern-checkbox '((88 . "✓") (45 . "[-]") (32 . "☐"))))
 
