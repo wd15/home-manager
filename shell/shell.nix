@@ -14,7 +14,7 @@ let
 
     xdg-settings set default-web-browser google-chrome.desktop
     /opt/cisco/secureclient/bin/vpnui
-    xdg-settings set default-web-browser vivaldi-stable.desktop
+    xdg-settings set default-web-browser zen.desktop
   '';
 
   mouse = pkgs.writeShellScriptBin "mouse" ''

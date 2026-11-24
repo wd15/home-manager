@@ -81,12 +81,18 @@ in
   services.hyprpaper = {
     enable = true;
     settings = {
-      preload = [ "/home/wd15/.config/wallpaper.jpg" ];
-      wallpaper = [ ",/home/wd15/.config/wallpaper.jpg" ];
+      splash = false;
+      wallpaper = [
+        {
+          monitor = "";
+          path = "/home/wd15/.config/wallpaper.jpg";
+        }
+      ];
     };
   };
 
   wayland.windowManager.hyprland = {
+    configType = "hyprlang";
     enable = true;
 
     settings = {

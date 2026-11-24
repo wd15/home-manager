@@ -59,11 +59,17 @@
   :bind (("C-c g c" . gptel)
          ("C-c g s" . gptel-send)
          ("C-c g m" . gptel-menu)
-         ("C-c g r" . gptel-rewrite))
+         ("C-c g r" . gptel-rewrite)
+         ("C-c g k" . gptel-abort))
+
   :config
   (setq gptel-default-mode 'org-mode
-        gptel-confirm-tool-calls t
+        gptel-confirm-tool-calls 'auto
         gptel-include-tool-results t)
+
+  ;; Strip gptel's response property when yanking text into a new prompt
+  (when (listp yank-excluded-properties)
+    (add-to-list 'yank-excluded-properties 'gptel))
 
   ;; Personal Google AI Studio (agenix key)
   (setq my/gptel-gemini-personal

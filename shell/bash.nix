@@ -152,7 +152,7 @@
         export PATH=/usr/local/cuda-11.2/bin:''${PATH}
         export LD_LIBRARY_PATH=/usr/local/cuda-11.2/lib64:''${LD_LIBRARY_PATH}
         export PATH="/usr/local/bin:~/bin/:$PATH"
-        export BROWSER=vivaldi
+        export BROWSER=zen
         export TC24B_HOME=/opt/Thermo-Calc/2024b
         export LSHOST=sequoia.nist.gov
 

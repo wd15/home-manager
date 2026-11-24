@@ -11,7 +11,7 @@
   home.homeDirectory = "/home/wd15";
 
   home.sessionVariables = {
-    BROWSER = "vivaldi";
+    BROWSER = "zen";
   };
 
   nixpkgs.config.allowUnfreePredicate = pkg: true;

@@ -12,6 +12,8 @@
   };
 
   # --- GTK APPS THEME ---
+  gtk.gtk4.theme = null;
+
   gtk = {
     enable = true;
 
@@ -29,6 +31,7 @@
       name = "Sans";
       size = 11;
     };
+
   };
 
   # Force modern apps to use dark mode
