@@ -1,9 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, lib, hostName, ... }:
 
 {
   imports = [ ./packages-common.nix ];
 
-  home.packages = with pkgs; [
+  home.packages = (with pkgs; [
     # Cloud & DevOps
     google-cloud-sdk
     ansible
@@ -50,5 +50,9 @@
     pkgs.nerd-fonts.fira-code
 
     pkgs.rclone
+
+
+  ]) ++ lib.optionals (hostName == "lily") [
+    pkgs.thunderbird
   ];
 }

@@ -15,3 +15,10 @@ Host blackbird.nist.gov
   
 Host *
   ForwardAgent yes
+
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  AddKeysToAgent yes

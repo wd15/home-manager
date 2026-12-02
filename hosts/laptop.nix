@@ -50,9 +50,13 @@
     "$SYSTEMCTL" --user start agenix.service || true
     mkdir -p ${config.home.homeDirectory}/.config/aicommit2
     cat > ${config.home.homeDirectory}/.config/aicommit2/config.ini <<EOF
-[GEMINI]
+[GEMINI_COMPATIBILITY]
+compatible=true
 key=$(cat ${config.age.secrets.aic2-api-key.path})
-model[]=gemini-2.5-flash
+url=https://generativelanguage.googleapis.com
+path=/v1beta/openai/
+model=gemini-2.5-flash
+maxTokens=8192
 EOF
     chmod 600 ${config.home.homeDirectory}/.config/aicommit2/config.ini
   '';

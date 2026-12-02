@@ -65,6 +65,13 @@
           isCluster = false;
         };
 
+        "wd15@lily" = mkHome {
+          module = ./hosts/laptop.nix;
+          hostName = "lily";
+          isCluster = false;
+        };
+
+
         "wd15@pippi" = mkHome {
           module = ./hosts/laptop.nix;
           hostName = "pippi";

@@ -1,7 +1,10 @@
-{ config, pkgs, hostName, ... }:
+{ config, lib, pkgs, hostName, ... }:
 let
   isOldLily = hostName == "oldLily";
+  isPippi = hostName == "pippi";
   kittyFontSize = if isOldLily then 14 else 11;
+  isLily = hostName == "lily";
+  rightMonitorX = if isLily then "4096" else "4480";
 in
 {
   imports = [
@@ -97,23 +100,44 @@ in
 
     settings = {
 
+
       monitor = [
-        # --- LAPTOP SCREEN (Center) ---
-        "desc:BOE 0x0A15, 1920x1080@144, 2560x0, 1"
+     # --- LAPTOP SCREENS (Center) ---
+     "desc:BOE 0x0A15, 1920x1080@144, 2560x0, 1"
+     "desc:China Star Optoelectronics Technology Co. Ltd MND508ZB1-1, 2880x1920@120, 2560x0, 1.875"
 
-        # --- WORK MONITORS ---
-        # Right Monitor
-        "desc:ASUSTek COMPUTER INC VG32VQ1B RCLMTF029491, 2560x1440@60, 4480x0, 1"
-        # Left Monitor
-        "desc:ASUSTek COMPUTER INC ASUS VG32VQ1B 0x0000F8B4, 2560x1440@60, 0x0, 1"
+     # --- WORK MONITORS ---
+     # Right Monitor
+     "desc:ASUSTek COMPUTER INC VG32VQ1B RCLMTF029491, 2560x1440@60, ${rightMonitorX}x0, 1"
+     # Left Monitor
+     "desc:ASUSTek COMPUTER INC ASUS VG32VQ1B 0x0000F8B4, 2560x1440@60, 0x0, 1"
 
-        # --- HOME MONITORS (Kept from your original config) ---
-        "desc:ASUSTek COMPUTER INC ASUS VG32VQ1B 0x0004F2A8, 2560x1440@60, 0x0, 1"
-        "desc:Samsung Electric Company C32H71x HTPJ500129, 2560x1440@60, 4480x0, 1"
+     # --- HOME MONITORS (Kept from your original config) ---
+     "desc:ASUSTek COMPUTER INC ASUS VG32VQ1B 0x0004F2A8, 2560x1440@60, 0x0, 1"
+     "desc:Samsung Electric Company C32H71x HTPJ500129, 2560x1440@60, ${rightMonitorX}x0, 1"
 
-        # --- FALLBACK ---
-        ", preferred, auto, 1"
+     # --- FALLBACK ---
+     ", preferred, auto, 1"
       ];
+
+
+      # monitor = [
+      #   # --- LAPTOP SCREEN (Center) ---
+      #   "desc:BOE 0x0A15, 1920x1080@144, 2560x0, 1"
+
+      #   # --- WORK MONITORS ---
+      #   # Right Monitor
+      #   "desc:ASUSTek COMPUTER INC VG32VQ1B RCLMTF029491, 2560x1440@60, 4480x0, 1"
+      #   # Left Monitor
+      #   "desc:ASUSTek COMPUTER INC ASUS VG32VQ1B 0x0000F8B4, 2560x1440@60, 0x0, 1"
+
+      #   # --- HOME MONITORS (Kept from your original config) ---
+      #   "desc:ASUSTek COMPUTER INC ASUS VG32VQ1B 0x0004F2A8, 2560x1440@60, 0x0, 1"
+      #   "desc:Samsung Electric Company C32H71x HTPJ500129, 2560x1440@60, 4480x0, 1"
+
+      #   # --- FALLBACK ---
+      #   ", preferred, auto, 1"
+      # ];
 
       exec-once = [
         "mako"
@@ -126,12 +150,13 @@ in
         "XDG_CURRENT_DESKTOP,Hyprland"
          "XDG_SESSION_TYPE,wayland"
         "XDG_SESSION_DESKTOP,Hyprland"
-        "LIBVA_DRIVER_NAME,nvidia"
-        "GBM_BACKEND,nvidia-drm"
-        "__GLX_VENDOR_LIBRARY_NAME,nvidia"
         "XCURSOR_THEME,Bibata-Modern-Ice"
         "XCURSOR_SIZE,24"
         "GTK_THEME,adw-gtk3-dark"
+      ] ++ lib.optionals isPippi [
+        "LIBVA_DRIVER_NAME,nvidia"
+        "GBM_BACKEND,nvidia-drm"
+        "__GLX_VENDOR_LIBRARY_NAME,nvidia"
       ];
 
       cursor = {
