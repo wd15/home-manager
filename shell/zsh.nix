@@ -239,8 +239,8 @@
         }
       fi
 
-      # ---- Native SSH Agent (Lily Only) ----
-      if [[ "$(hostname)" == "lily" ]]; then
+      # ---- Native SSH Agent (oldLily Only) ----
+      if [[ "$(hostname)" == "oldLily" ]]; then
         export SSH_ENV="$HOME/.ssh/agent-env"
         [ -f "$SSH_ENV" ] && . "$SSH_ENV" >/dev/null
 

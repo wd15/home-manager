@@ -59,9 +59,9 @@
     {
       homeConfigurations = {
         # home-manager switch --flake .#wd15   (laptop, pippi)
-        "wd15@lily" = mkHome {
+        "wd15@oldLily" = mkHome {
           module = ./hosts/laptop.nix;
-          hostName = "lily";
+          hostName = "oldLily";
           isCluster = false;
         };
 

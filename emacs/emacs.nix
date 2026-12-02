@@ -1,7 +1,7 @@
 { pkgs, hostName, ... }:
 let
-  isLily = hostName == "lily";
-  emacsFontSize = if isLily then 140 else 110;
+  isOldLily = hostName == "oldLily";
+  emacsFontSize = if isOldLily then 140 else 110;
 in
 {
   programs.emacs = {

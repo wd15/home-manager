@@ -1,7 +1,7 @@
 { config, pkgs, hostName, ... }:
 let
-  isLily = hostName == "lily";
-  kittyFontSize = if isLily then 14 else 11;
+  isOldLily = hostName == "oldLily";
+  kittyFontSize = if isOldLily then 14 else 11;
 in
 {
   imports = [
