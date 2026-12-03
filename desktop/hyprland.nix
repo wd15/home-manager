@@ -17,6 +17,17 @@ in
     ./workspace-icons.nix
   ];
 
+  systemd.user.services.blueman-manager = {
+    Unit = {
+      Description = "Bluetooth Manager";
+    };
+    Service = {
+      Type = "dbus";
+      BusName = "org.blueman.Manager";
+      ExecStart = "${pkgs.blueman}/bin/blueman-manager";
+    };
+  };
+
   fonts.fontconfig.enable = true;
 
   home.packages = with pkgs; [

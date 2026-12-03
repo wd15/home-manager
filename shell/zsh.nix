@@ -109,6 +109,7 @@
       work = "cd -P ~/work";
       hms = "home-manager switch --flake ~/git/home-manager";
       lock = "smart-lock";
+
     }
     # ---- Laptop-only aliases ----
     // (if !isCluster then {
@@ -116,6 +117,7 @@
       firedef = "xdg-settings set default-web-browser firefox.desktop";
       vivdef = "xdg-settings set default-web-browser vivaldi-stable.desktop";
       bstart = "sudo systemctl start bluetooth.service";
+      btreset = "sudo modprobe -r btintel_pcie 2>/dev/null || true; sudo modprobe -r --ignore-remove iwlmld iwlmvm iwlwifi 2>/dev/null || true; sudo modprobe iwlwifi && sudo modprobe btintel_pcie && sudo systemctl restart bluetooth.service && sleep 2 && bluetoothctl power on";
       thermocalc = "/opt/Thermo-Calc/2024b/Thermo-Calc.sh";
       cricket = "ssh cricket '~/ni'";
       pbcopy = "wl-copy";
