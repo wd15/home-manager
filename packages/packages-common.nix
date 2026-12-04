@@ -12,6 +12,7 @@
     pwgen
     sqlite
     nixpkgs-review
+    gnumake
 
     # Terminal Navigation & Search
     ripgrep
