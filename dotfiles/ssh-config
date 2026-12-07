@@ -22,3 +22,14 @@ Host github.com
   IdentityFile ~/.ssh/id_ed25519
   IdentitiesOnly yes
   AddKeysToAgent yes
+
+Host concorde.nist.gov *.nist.gov
+  User wd15
+  IdentityFile ~/.ssh/id_ecdsa
+  IdentityFile ~/.ssh/id_rsa
+  IdentitiesOnly yes
+  AddKeysToAgent yes
+  ForwardAgent yes
+
+Host *
+  AddKeysToAgent yes
