@@ -14,7 +14,6 @@
     nodejs
 
     # Desktop apps (non-browser)
-    zotero
     inkscape
     gnuplot
     hyprpaper

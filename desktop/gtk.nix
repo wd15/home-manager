@@ -4,6 +4,7 @@
   # --- CURSOR THEME ---
   # This fixes the "invisible cursor" bug when hovering over some apps!
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     x11.enable = true;
     package = pkgs.bibata-cursors;

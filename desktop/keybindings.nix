@@ -1,99 +1,70 @@
 { config, pkgs, ... }:
 
 {
-  wayland.windowManager.hyprland.settings = {
-    # --- KEYBOARD OPTIONS ---
-    input = {
-      kb_options = "ctrl:nocaps";
-      touchpad = {
-        clickfinger_behavior = true; # Maps 2 fingers to right-click, 3 to middle-click
-        tap-to-click = true;         # Optional: highly recommended if you like tapping
-      };
-    };
+  wayland.windowManager.hyprland.extraConfig = ''
+    -- Keyboard & touchpad options
+    hl.config({
+      input = {
+        kb_options = "ctrl:nocaps",
+        touchpad = {
+          clickfinger_behavior = true,
+          tap_to_click = true,
+        },
+      },
+    })
 
-    # --- MODIFIER KEY ---
-    "$mod" = "SUPER";
+    local mod = "SUPER"
 
-    # --- HARDWARE CONTROLS (Volume & Brightness) ---
-    bindel = [
-      ", XF86AudioRaiseVolume, exec, pactl set-sink-volume @DEFAULT_SINK@ +5%"
-      ", XF86AudioLowerVolume, exec, pactl set-sink-volume @DEFAULT_SINK@ -5%"
-      ", XF86AudioMute, exec, pactl set-sink-mute @DEFAULT_SINK@ toggle"
-      ", XF86MonBrightnessUp, exec, brightnessctl set 5%+"
-      ", XF86MonBrightnessDown, exec, brightnessctl set 5%-"
-    ];
+    -- Hardware controls (volume & brightness)
+    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+    hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
 
-    # --- KEYBINDINGS ---
-    bind = [
-      # Basic Essentials
-      "$mod, Return, exec, kitty"
-      "$mod, D, exec, wofi --show drun"
-      "$mod, Q, killactive,"
-      "$mod SHIFT, E, exit,"
-      "$mod, E, exec, emacsclient -c -a 'emacs'"
+    -- Basic essentials
+    hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty"))
+    hl.bind(mod .. " + D", hl.dsp.exec_cmd("wofi --show drun"))
+    hl.bind(mod .. " + Q", hl.dsp.window.close())
+    hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
+    hl.bind(mod .. " + E", hl.dsp.exec_cmd("emacsclient -c -a 'emacs'"))
 
+    -- Reload Waybar & Hyprpaper safely
+    hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("pkill -f waybar; systemctl --user restart waybar && systemctl --user restart hyprpaper"))
 
-      # Reload Waybar & Hyprpaper safely
-      "$mod SHIFT, W, exec, pkill -f waybar; systemctl --user restart waybar && systemctl --user restart hyprpaper"
+    -- Focus & window movement (Vim keys)
+    for dir, key in pairs({ left = "H", right = "L", up = "K", down = "J" }) do
+      hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = dir }))
+      hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = dir }))
+    end
 
-      # Focus Movement (Vim Keys)
-      "$mod, H, movefocus, l"
-      "$mod, L, movefocus, r"
-      "$mod, K, movefocus, u"
-      "$mod, J, movefocus, d"
+    -- Focus & window movement (Arrow keys)
+    for dir, key in pairs({ left = "Left", right = "Right", up = "Up", down = "Down" }) do
+      hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = dir }))
+      hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = dir }))
+    end
 
-      # Window Movement (Vim Keys)
-      "$mod SHIFT, H, movewindow, l"
-      "$mod SHIFT, L, movewindow, r"
-      "$mod SHIFT, K, movewindow, u"
-      "$mod SHIFT, J, movewindow, d"
+    -- Workspace navigation (1-9 & empty)
+    for i = 1, 9 do
+      hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+      hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+    end
+    hl.bind(mod .. " + grave", hl.dsp.focus({ workspace = "empty" }))
+    hl.bind(mod .. " + SHIFT + grave", hl.dsp.window.move({ workspace = "empty" }))
 
-      # Focus Movement (Arrow Keys)
-      "$mod, Left, movefocus, l"
-      "$mod, Right, movefocus, r"
-      "$mod, Up, movefocus, u"
-      "$mod, Down, movefocus, d"
+    -- Lock screen
+    hl.bind(mod .. " + escape", hl.dsp.exec_cmd("smart-lock"))
 
-      # Window Movement (Arrow Keys)
-      "$mod SHIFT, Left, movewindow, l"
-      "$mod SHIFT, Right, movewindow, r"
-      "$mod SHIFT, Up, movewindow, u"
-      "$mod SHIFT, Down, movewindow, d"
+    -- Projector controls
+    hl.bind(mod .. " + P", function()
+      hl.monitor({ output = "", mode = "1920x1080@60", position = "auto", scale = 1, mirror = "eDP-1" })
+    end)
+    hl.bind(mod .. " + SHIFT + P", function()
+      hl.monitor({ output = "", mode = "1920x1080@60", position = "auto", scale = 1 })
+    end)
 
-      # Workspace Navigation (1-9 & empty)
-      "$mod, 1, workspace, 1"
-      "$mod, 2, workspace, 2"
-      "$mod, 3, workspace, 3"
-      "$mod, 4, workspace, 4"
-      "$mod, 5, workspace, 5"
-      "$mod, 6, workspace, 6"
-      "$mod, 7, workspace, 7"
-      "$mod, 8, workspace, 8"
-      "$mod, 9, workspace, 9"
-      "$mod, grave, workspace, empty"
-
-      # Move Active Window to Workspace
-      "$mod SHIFT, 1, movetoworkspace, 1"
-      "$mod SHIFT, 2, movetoworkspace, 2"
-      "$mod SHIFT, 3, movetoworkspace, 3"
-      "$mod SHIFT, 4, movetoworkspace, 4"
-      "$mod SHIFT, 5, movetoworkspace, 5"
-      "$mod SHIFT, 6, movetoworkspace, 6"
-      "$mod SHIFT, 7, movetoworkspace, 7"
-      "$mod SHIFT, 8, movetoworkspace, 8"
-      "$mod SHIFT, 9, movetoworkspace, 9"
-      "$mod SHIFT, grave, movetoworkspace, empty"
-
-      # Lock Screen
-      "$mod, escape, exec, smart-lock"
-
-      # Projector Controls
-      "$mod, P, exec, hyprctl keyword monitor \", 1920x1080@60, auto, 1, mirror, eDP-1\""
-      "$mod SHIFT, P, exec, hyprctl keyword monitor \", 1920x1080@60, auto, 1\""
-
-      # Screenshots
-      "$mod SHIFT, S, exec, grimblast copysave area"
-      ", Print, exec, grimblast copysave area"
-    ];
-  };
+    -- Screenshots
+    hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("grimblast copysave area"))
+    hl.bind("Print", hl.dsp.exec_cmd("grimblast copysave area"))
+  '';
 }

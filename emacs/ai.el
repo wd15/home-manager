@@ -65,7 +65,7 @@
   :config
   (setq gptel-default-mode 'org-mode
         gptel-confirm-tool-calls 'auto
-        gptel-include-tool-results t)
+        gptel-include-tool-results 'call)
 
   ;; Strip gptel's response property when yanking text into a new prompt
   (when (listp yank-excluded-properties)
