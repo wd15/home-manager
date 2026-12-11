@@ -91,6 +91,22 @@ in
   };
 
   xdg.desktopEntries = {
+    zen = {
+      name = "Zen Browser";
+      genericName = "Web Browser";
+      exec = "${pkgs.coreutils}/bin/env -u LD_LIBRARY_PATH ${config.home.profileDirectory}/bin/zen %u";
+      icon = "zen";
+      terminal = false;
+      categories = [ "Network" "WebBrowser" ];
+      mimeType = [
+        "text/html"
+        "x-scheme-handler/http"
+        "x-scheme-handler/https"
+        "x-scheme-handler/about"
+        "x-scheme-handler/unknown"
+      ];
+    };
+
     vivaldi-stable = {
       name = "Vivaldi";
       genericName = "Web Browser";
