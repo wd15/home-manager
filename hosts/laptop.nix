@@ -32,6 +32,7 @@
   age.secrets.opencommit-api-key.file = ../secrets/opencommit-api-key.age;
   age.secrets.aic2-api-key.file = ../secrets/aic2-api-key.age;
   age.secrets.gemini-personal-api-key.file = ../secrets/gemini-personal-api-key.age;
+  age.secrets.rchat-api-key.file = ../secrets/rchat-api-key.age;
 
   home.activation.opencommitConfig = lib.hm.dag.entryAfter ["agenixInstall"] ''
     cat > ${config.home.homeDirectory}/.opencommit <<EOF

@@ -50,7 +50,7 @@
 
     pkgs.rclone
 
-
+    pkgs.opensc
   ]) ++ lib.optionals (hostName == "lily") [
     pkgs.thunderbird
   ];

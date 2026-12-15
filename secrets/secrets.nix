@@ -8,4 +8,5 @@ in
   "opencommit-api-key.age".publicKeys = keys;
   "aic2-api-key.age".publicKeys = keys;
   "gemini-personal-api-key.age".publicKeys = keys;
+  "rchat-api-key.age".publicKeys = keys;
 }

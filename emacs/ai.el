@@ -54,6 +54,14 @@
   `(("Authorization" . ,(concat "Bearer " (my/ai--gcloud-access-token)))
     ("x-goog-user-project" . ,my/ai-vertex-project-id)))
 
+;; ---- NIST RChat (Internal Anthropic-Compatible Proxy) ----
+(defun my/ai--rchat-headers (&rest _)
+  "Return Bearer, x-api-key, and version headers for NIST RChat."
+  (let ((key (funcall (my/ai-read-secret "rchat-api-key"))))
+    `(("Authorization" . ,(concat "Bearer " key))
+      ("x-api-key" . ,key)
+      ("anthropic-version" . "2023-06-01"))))
+
 (use-package gptel
   :ensure t
   :bind (("C-c g c" . gptel)
@@ -101,7 +109,150 @@
   (setq gptel-backend my/gptel-gemini-personal
         gptel-model 'gemini-3.5-flash-lite))
 
+  ;; NIST RChat (requires NIST network/VPN; no moderate data)
+  (gptel-make-anthropic "RChat-NIST"
+    :host "rchat.nist.gov"
+    :endpoint "/proxy/v1/messages"
+    :stream t
+    :key (my/ai-read-secret "rchat-api-key")
+    :header #'my/ai--rchat-headers
+    :models '((Beam-1.0-501B-A23B-NVFP4
+               :description "NIST RChat large model (501B)"
+               :capabilities (tool-use))
+              (Muse-Glimmer-30B
+               :description "NIST RChat smaller, faster model (30B)"
+               :capabilities (tool-use))))
+
+(defun my/gptel-agent-pin-driver (&rest _)
+  "Pin the `gptel-agent' and `gptel-plan' presets to Vertex-Work Argon."
+  (dolist (name '(gptel-agent gptel-plan))
+    (when-let* ((spec (alist-get name gptel--known-presets)))
+      (let ((updated (copy-sequence spec)))
+        (setq updated (plist-put updated :backend "Vertex-Work"))
+        (setq updated (plist-put updated :model 'google/gemini-4-argon))
+        (setf (alist-get name gptel--known-presets) updated)))))
+
 (use-package gptel-agent
   :bind (("C-c g a" . gptel-agent))
   :config
+  (add-to-list 'gptel-agent-dirs
+               (expand-file-name "~/git/home-manager/emacs/agents")
+               t)
+  (advice-add 'gptel-agent-update :after #'my/gptel-agent-pin-driver)
   (gptel-agent-update))
+
+
+;; ---- NIST RChat Prometheus Load Check ----
+(require 'url)
+(require 'url-util)
+
+(defvar my/rchat-prometheus-url
+  "http://pn115004-c.nist.gov:50400/api/v1/query"
+  "Prometheus instant-query endpoint for NIST RChat vLLM metrics.")
+
+(defvar my/rchat-models
+  '("Beam-1.0-501B-A23B-NVFP4" "Muse-Glimmer-30B")
+  "NIST RChat model names to report in `my/rchat-load'.")
+
+(defun my/rchat--parse-prom-vector ()
+  "Parse Prometheus instant-query JSON in current buffer into a (model . value) alist."
+  (unless (bound-and-true-p url-http-end-of-headers)
+    (error "Incomplete HTTP response from Prometheus"))
+  (when (and (bound-and-true-p url-http-response-status)
+             (not (<= 200 url-http-response-status 299)))
+    (error "HTTP %s from Prometheus" url-http-response-status))
+  (goto-char url-http-end-of-headers)
+  (let* ((json (json-parse-buffer :object-type 'alist :array-type 'list))
+         (status (alist-get 'status json))
+         (results (alist-get 'result (alist-get 'data json))))
+    (unless (equal status "success")
+      (error "Prometheus error: %s" (or (alist-get 'error json) status)))
+    (mapcar (lambda (entry)
+              (cons (alist-get 'model_name (alist-get 'metric entry))
+                    (cadr (alist-get 'value entry))))
+            results)))
+
+(defun my/rchat--load-callback (status slot state)
+  "Handle an async Prometheus HTTP response for SLOT in STATE."
+  (unwind-protect
+      (if-let* ((err (plist-get status :error)))
+          (aset state 3 (format "%S" err))
+        (condition-case parse-err
+            (aset state slot (my/rchat--parse-prom-vector))
+          (error
+           (aset state 3 (error-message-string parse-err)))))
+    (kill-buffer (current-buffer)))
+  (aset state 0 (1- (aref state 0)))
+  (when (= (aref state 0) 0)
+    (if-let* ((err (aref state 3)))
+        (message "RChat Prometheus error (check NIST network/VPN): %s" err)
+      (let* ((running (aref state 1))
+             (waiting (aref state 2))
+             (summary
+              (mapconcat
+               (lambda (model)
+                 (format "%s: %s running, %s waiting"
+                         model
+                         (or (cdr (assoc model running)) "n/a")
+                         (or (cdr (assoc model waiting)) "n/a")))
+               my/rchat-models
+               "  |  ")))
+        (message "RChat load — %s" summary)))))
+
+(defun my/rchat-load ()
+  "Asynchronously display current running and waiting NIST RChat requests."
+  (interactive)
+  (let ((state (vector 2 nil nil nil)) ; [remaining running waiting error]
+        (queries
+         '((1 . "sum by (model_name) (vllm:num_requests_running)")
+           (2 . "sum by (model_name) (vllm:num_requests_waiting)"))))
+    (message "Querying NIST RChat Prometheus...")
+    (dolist (q queries)
+      (let ((url (concat my/rchat-prometheus-url "?"
+                         (url-build-query-string `(("query" ,(cdr q)))))))
+        (url-retrieve url #'my/rchat--load-callback (list (car q) state) t t)))))
+
+;; Fits alongside your existing C-c g {c,s,m,r,a,k} bindings without waiting for gptel to load
+(global-set-key (kbd "C-c g l") #'my/rchat-load)
+
+;; ---- Tool-Call Permissions (gptel-permit) ----
+(use-package gptel-permit
+  :defer t
+  :init
+  (with-eval-after-load 'gptel
+    (require 'gptel-permit))
+  :config
+  (setq gptel-permit-protected-dirs
+        (list (expand-file-name "~/.ssh/")
+              (expand-file-name "~/.gnupg/")
+              (expand-file-name "~/.config/gcloud/")
+              my/ai-secret-dir
+              (expand-file-name "~/org/"))
+        gptel-permit-global-rules
+        '(;; 1. Hard-deny sensitive directories (regexp catches Nix symlinks too)
+          (:conditions ((path . "\\(\\.ssh\\|\\.gnupg\\|\\.config/gcloud\\|/agenix/\\|/org/\\|/org$\\)"))
+           :action deny)
+          (:conditions ((path . :inside-protected-dirs))
+           :action deny)
+          (:tool "Bash"
+           :conditions ((:command . "\\(\\.ssh\\|\\.gnupg\\|\\.config/gcloud\\|agenix\\|~/org\\b\\|/org/\\)"))
+           :action deny)
+
+          ;; 2. Auto-allow orchestration tools (sub-agent calls are still checked)
+          (:tool "Agent"     :action allow)
+          (:tool "TodoWrite" :action allow)
+          (:tool "Skill"     :action allow)
+
+          ;; 3. Auto-allow reads and edits strictly inside the active project root
+          (:tool-group read   :conditions ((path . :inside-project)) :action allow)
+          (:tool-group write  :conditions ((path . :inside-project)) :action allow)
+          (:tool-group search :action allow)
+
+          ;; 4. Auto-allow local test/build runners and read-only VCS inspection
+          (:tool "Bash"
+           :conditions ((:command . "^\\(pytest\\|julia\\|make\\|latexmk\\|jj\\( -R [^[:space:]]+\\)? \\(status\\|diff\\|log\\)\\|git\\( -C [^[:space:]]+\\)? \\(status\\|diff\\|log\\)\\)\\b[^;&|`$<>]*$"))
+           :action allow)
+
+          ;; 5. Prompt on everything else (outside-project paths, other Bash commands)
+          (:action ask)))
+  (gptel-permit-mode 1))

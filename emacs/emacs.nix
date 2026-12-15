@@ -28,6 +28,18 @@ in
       git-commit
       melpaPackages.gptel
       melpaPackages.gptel-agent
+      (epkgs.melpaBuild rec {
+        pname = "gptel-permit";
+        version = "20261217.0";
+        commit = "47df12d10f780a9d34c3fb779d1733ed71870192";
+        src = pkgs.fetchFromGitHub {
+          owner = "krvkir";
+          repo = "gptel-permit";
+          rev = commit;
+          hash = "sha256-AmfF9vFUBkFJpvN+pWwEUWhA5D2izSgRSfYtfZFt67E=";
+        };
+        packageRequires = [ epkgs.melpaPackages.gptel ];
+      })
       orderless
       yaml
 
