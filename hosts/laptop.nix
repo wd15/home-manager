@@ -6,6 +6,7 @@
     ../desktop/hyprland.nix
     ../packages/packages.nix
     ../programs/rclone.nix
+    ../programs/roam-index.nix
   ];
 
   home.homeDirectory = "/home/wd15";

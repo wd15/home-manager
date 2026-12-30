@@ -114,6 +114,8 @@ in
       (set-face-attribute 'default nil
         :font "FiraCode Nerd Font"
         :height ${toString emacsFontSize})
+
+      (load "${./roam-ai.el}" nil t)
     '';
   };
 }

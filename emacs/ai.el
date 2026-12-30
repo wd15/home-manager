@@ -259,6 +259,10 @@
           (:tool "TodoWrite" :action allow)
           (:tool "Skill"     :action allow)
 
+          ;; 2b. Org-roam dedicated tools (read-only allowed; mutations prompt)
+          (:tool-group roam-read  :action allow)
+          (:tool-group roam-write :action ask)
+
           ;; 3. Auto-allow reads and edits strictly inside the active project root
           (:tool-group read   :conditions ((path . :inside-project)) :action allow)
           (:tool-group write  :conditions ((path . :inside-project)) :action allow)
@@ -271,4 +275,11 @@
 
           ;; 5. Prompt on everything else (outside-project paths, other Bash commands)
           (:action ask)))
+  (dolist (tool '("roam_semantic_search" "roam_similar_notes" "roam_search_text"
+                  "roam_query_nodes" "roam_list_tags" "roam_read_note"))
+    (unless (assoc tool gptel-permit-tool-groups)
+      (push (list tool :tool-group 'roam-read) gptel-permit-tool-groups)))
+  (dolist (tool '("roam_set_filetags" "roam_create_note" "roam_append_to_note"))
+    (unless (assoc tool gptel-permit-tool-groups)
+      (push (list tool :tool-group 'roam-write) gptel-permit-tool-groups)))
   (gptel-permit-mode 1))
