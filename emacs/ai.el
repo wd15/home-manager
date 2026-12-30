@@ -40,12 +40,17 @@
         (cdr my/ai--gcloud-token-cache)
       (let* ((gcloud (or (executable-find "gcloud")
                          (user-error "Cannot find `gcloud' on Emacs exec-path")))
-             (raw (shell-command-to-string
-                   (format "%s auth application-default print-access-token 2>/dev/null"
-                           (shell-quote-argument gcloud))))
+             (timeout-bin (executable-find "timeout"))
+             (cmd (if timeout-bin
+                      (format "%s 15s %s auth application-default print-access-token 2>/dev/null"
+                              (shell-quote-argument timeout-bin)
+                              (shell-quote-argument gcloud))
+                    (format "%s auth application-default print-access-token 2>/dev/null"
+                            (shell-quote-argument gcloud))))
+             (raw (shell-command-to-string cmd))
              (token (string-trim raw)))
         (when (string-empty-p token)
-          (user-error "No gcloud ADC token; run `gcloud auth application-default login'"))
+          (user-error "No gcloud ADC token (or timed out); run `gcloud auth application-default login'"))
         (setq my/ai--gcloud-token-cache (cons (+ now 2700) token))
         token))))
 
@@ -236,6 +241,17 @@
            :action deny)
           (:tool "Bash"
            :conditions ((:command . "\\(\\.ssh\\|\\.gnupg\\|\\.config/gcloud\\|agenix\\|~/org\\b\\|/org/\\)"))
+           :action deny)
+
+          ;; 1b. Hard-deny recursive searches over massive system trees or bare ~/
+          (:tool "Glob"
+           :conditions ((path . "^/$\\|^/\\(nix\\|usr\\|proc\\|sys\\|dev\\|var\\|lib64?\\|boot\\|run\\)\\(/\\|$\\)\\|^/home\\(/[^/]+\\)?/?$\\|^~/?$"))
+           :action deny)
+          (:tool "Grep"
+           :conditions ((path . "^/$\\|^/\\(nix\\|usr\\|proc\\|sys\\|dev\\|var\\|lib64?\\|boot\\|run\\)\\(/\\|$\\)\\|^/home\\(/[^/]+\\)?/?$\\|^~/?$"))
+           :action deny)
+          (:tool "Bash"
+           :conditions ((:command . "\\b\\(tree\\|find\\|rg\\|fd\\)\\b.*[[:space:]]/\\(nix\\|usr\\|proc\\|sys\\|dev\\)\\(/\\|[[:space:]]\\|$\\)\\|\\b\\(tree\\|find\\|rg\\|fd\\)\\b.*[[:space:]]/\\([[:space:]]\\|$\\)"))
            :action deny)
 
           ;; 2. Auto-allow orchestration tools (sub-agent calls are still checked)
